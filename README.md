@@ -72,14 +72,3 @@ import pandas as pd
 df = pd.read_csv("invoices_1m.csv.gz", dtype={"beneficiary_account": str},
                  parse_dates=["invoice_date", "due_date"])
 ```
-
-## Checking downloads
-
-`SHA256SUMS` lists a checksum for every file. After downloading, run this in the download folder:
-
-```bash
-shasum -a 256 -c SHA256SUMS      # macOS
-sha256sum -c SHA256SUMS          # Linux
-```
-
-Each file should report `OK`.
