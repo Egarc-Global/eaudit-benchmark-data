@@ -52,23 +52,4 @@ Use these to confirm a download or to check another tool's results. "Filtered" m
 
 Totals are exact to the cent when amounts are summed as decimals. Summing them as floating-point numbers can differ by a few cents on the larger files.
 
-## Loading the data
 
-DuckDB:
-
-```sql
-CREATE TABLE invoices AS
-SELECT * FROM read_csv('invoices_1m.csv.gz', header = true,
-                       types = {'beneficiary_account': 'VARCHAR'});
-
-SELECT count(*) FROM invoices
-WHERE invoice_date >= DATE '2025-01-01' AND amount >= 2500000;   -- 244,388
-```
-
-Python (pandas):
-
-```python
-import pandas as pd
-df = pd.read_csv("invoices_1m.csv.gz", dtype={"beneficiary_account": str},
-                 parse_dates=["invoice_date", "due_date"])
-```
