@@ -2,17 +2,18 @@
 
 Synthetic invoice data at four sizes, used to benchmark eAudit Analytics. Use it to test or compare any data tool on the same inputs.
 
-| Dataset | Rows | Parquet | CSV (gzip) |
-|---|---:|---:|---:|
-| Invoices 1M | 1,000,000 | `invoices_1m.parquet` (21 MB) | `invoices_1m.csv.gz` (33 MB) |
-| Invoices 10M | 10,000,000 | `invoices_10m.parquet` (213 MB) | `invoices_10m.csv.gz` (327 MB) |
-| Invoices 20M | 20,000,000 | `invoices_20m.parquet` (425 MB) | `invoices_20m.csv.gz` (653 MB) |
-| Invoices 50M | 50,000,000 | `invoices_50m.parquet` (1.06 GB) | `invoices_50m.csv.gz` (1.63 GB) |
+| Dataset | Rows | File | Download size | Unzipped size |
+|---|---:|---|---:|---:|
+| Invoices 1M | 1,000,000 | `invoices_1m.csv.gz` | 33 MB | 117 MB |
+| Invoices 10M | 10,000,000 | `invoices_10m.csv.gz` | 327 MB | 1.17 GB |
+| Invoices 20M | 20,000,000 | `invoices_20m.csv.gz` | 653 MB | 2.34 GB |
+| Invoices 50M | 50,000,000 | `invoices_50m.csv.gz` | 1.63 GB | 5.85 GB |
 
 **Download the files from the [Releases](../../releases/latest) page.** The data files are attached to the release; they are not stored in the repository itself.
 
-- **Parquet** keeps the column types and loads directly in DuckDB, pandas, Polars, Spark and Power BI.
-- **CSV (gzip)** is plain comma-separated text with a header row. Unzip it before opening in tools that cannot read `.gz` files. Excel opens at most 1,048,576 rows, so only the 1M file fits in a single sheet.
+Each file is a comma-separated CSV with a header row, compressed with gzip. Unzip it before opening in tools that cannot read `.gz` files. Excel opens at most 1,048,576 rows, so only the 1M file fits in a single sheet.
+
+When loading, keep `beneficiary_account` as text so leading zeros are not lost.
 
 Each smaller dataset is exactly the first rows of the larger ones: the 1M file is the first 1,000,000 rows of the 10M, 20M and 50M files, and so on. Rows are in their original order.
 
@@ -56,9 +57,11 @@ Totals are exact to the cent when amounts are summed as decimals. Summing them a
 DuckDB:
 
 ```sql
-SELECT count(*) FROM 'invoices_1m.parquet';
+CREATE TABLE invoices AS
+SELECT * FROM read_csv('invoices_1m.csv.gz', header = true,
+                       types = {'beneficiary_account': 'VARCHAR'});
 
-SELECT count(*) FROM 'invoices_1m.parquet'
+SELECT count(*) FROM invoices
 WHERE invoice_date >= DATE '2025-01-01' AND amount >= 2500000;   -- 244,388
 ```
 
@@ -66,7 +69,8 @@ Python (pandas):
 
 ```python
 import pandas as pd
-df = pd.read_parquet("invoices_1m.parquet")
+df = pd.read_csv("invoices_1m.csv.gz", dtype={"beneficiary_account": str},
+                 parse_dates=["invoice_date", "due_date"])
 ```
 
 ## Checking downloads
