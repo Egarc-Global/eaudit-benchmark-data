@@ -53,3 +53,29 @@ Use these to confirm a download or to check another tool's results. "Filtered" m
 Totals are exact to the cent when amounts are summed as decimals. Summing them as floating-point numbers can differ by a few cents on the larger files.
 
 
+
+## How to time it
+
+The published eAudit Analytics times are the app's own processing time, recorded in milliseconds.
+
+- **Operations that run a command** (Count, Total, Extract, Summarize, Join and others): run the command in the script editor. Script History shows how long each run took; times over a second are rounded. For exact milliseconds, open the workspace database with [DuckDB](https://duckdb.org) after closing the app, or on a copy of the file, and run:
+
+  ```sql
+  SELECT id, command, row_count, duration_ms
+  FROM _meta.command_log
+  ORDER BY id DESC
+  LIMIT 20;
+  ```
+
+  The database is in the `databases` folder of the workspace:
+
+  | System | Folder |
+  |---|---|
+  | macOS | `~/Library/Application Support/com.egarcglobal.desktop/workspaces/<workspace>/databases/` |
+  | Windows | `%APPDATA%\com.egarcglobal.desktop\workspaces\<workspace>\databases\` |
+  | Linux | `~/.local/share/com.egarcglobal.desktop/workspaces/<workspace>/databases/` |
+
+- **Actions on screen** (open, filter, search, sort, profile): use the fetch time in the grid footer, or time from the click until the result is visible.
+- **Export, import and save:** time from the click until the file is finished, the table is created, or the saved table appears.
+
+For a fair comparison, run each operation once to warm up and then three more times, and use the middle value. Close other heavy programs, and note the computer's processor, memory and disk type. Other tools can be timed the same way: measure only the operation, not loading the file.
